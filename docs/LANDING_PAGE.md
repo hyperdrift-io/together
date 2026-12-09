@@ -52,6 +52,30 @@ the approved Passing Glance hero, typography, and palette are untouched.
   both point at `#survey`; the dialog opens on that hash, so the address
   `together.hyperdrift.io/#survey` deep-links into the questions.
 
+## French market — 2026-09-16
+
+Approved by the user as a separate market, not a translation of the London page.
+
+- Every registration carries `market` (`en` or `fr`). Each market has its own
+  first-room counter and its own admin section, and analytics events carry
+  `market`.
+- The progress bar counts every registration in the page's market, pending
+  included, so it matches the admin total (changed from confirmed-only on
+  2026-09-16).
+- The hero leads with a "Live now" badge and an "Already invited? Open the
+  app" link.
+- French pages: `/fr`, `/fr/check-email`, `/fr/confirm`, `/fr/leave`. Copy
+  lives next to each component, keyed by locale (`src/lib/locale.ts`).
+- `/` sends browsers whose top language is French to `/fr`
+  (`src/middleware/preferred-locale.ts`). The header switch adds `?lang=`,
+  saved in the `together_locale` cookie, which wins over the browser. There is
+  no GeoIP detection.
+- The London survey, qualification and post-confirmation phone step stay
+  English-only. The French launch city is undecided, so French copy names
+  France only.
+- The pilot app stays on Vercel; French inside the app is a change in its own
+  repository.
+
 ## Public proposal and investor case — The Public Square approved
 
 **Approved information architecture:**
@@ -433,7 +457,7 @@ Before public traffic:
 1. Durable email intake and deletion path
 2. Privacy notice and explicit launch-update consent
 3. Double opt-in or equivalent confirmation event
-4. GA4 and PostHog verification
+4. PostHog verification
 5. Approved URL and Hyperdrift deployment
 6. Pre-committed build / rework / stop thresholds
 7. Approved eligibility, timing, remedy, and pricing terms before the word

@@ -1,163 +1,35 @@
 # Together
 
-> Inherits the [Hyperdrift workspace AGENTS.md](../../AGENTS.md)
-> (`~/dev/hyperdrift/AGENTS.md`) and `meta/PHILOSOPHY.md`, including the Voice Covenant.
+Together's public front door and demand test at https://together.hyperdrift.io. It gathers launch registrations; the meeting product is the separate pilot app below. Read `MISSION.md`, `docs/VALIDATION_PLAN.md`, `docs/LANDING_PAGE.md` and `docs/SOURCE_REVIEW.md` before changing product scope or user-facing copy. The approved homepage, proposal and investor directions, and the French market's design, are recorded in `docs/LANDING_PAGE.md`.
 
-## Status
-
-Together is a prototype in product discovery. The local own-stack landing page,
-SQLite launch-registration store, confirmation-email boundary, and focused
-registration-flow test are approved. The user approved a public repository,
-SMTP delivery, and production deployment on 2026-07-24. This approval covers
-the demand-test landing page, not the meeting product.
-
-The private `/admin` operations page is read-only, renders directly from the
-launch-registration database, and is protected at the Nginx boundary with
-HTTP Basic Auth. It must remain excluded from public navigation and indexing.
-
-The pilot app now exists as a separate codebase:
-`https://github.com/wblauvac/Together` (Next.js + Supabase PWA, deployed at
-`https://together-weld.vercel.app`, magic-link sign-in). This landing page
-stays the public front door and the demand-test store. Since 2026-09-12 it
-links to the pilot ("Sign in" in the header), opens the three-question survey
-in a `<dialog>` from any `#survey` link, and shows a `<progress>` bar of
-all registrations in the page's market (pending included, matching the admin
-total; changed 2026-09-16) towards the first-room target of 50 on the homepage.
-The pilot URL lives in `src/lib/pilot-app.ts`; the target lives in
-`src/components/launch-progress.tsx`.
-
-Since 2026-09-16 the hero leads with a "Live now" badge and an "Already
-invited? Open the app" link, and the page has a French version at `/fr`
-(with `/fr/check-email`, `/fr/confirm`, `/fr/leave`). The user approved a
-separate FR market: every registration carries `market` (`en` | `fr`), each
-market has its own first-room counter and its own admin section, and analytics
-events carry `market`. Copy lives next to each component, keyed by locale
-(`src/lib/locale.ts`). French copy is impersonal: no tu or vous. Current FR
-strings still use tu; they change through founder copy review. The London survey,
-qualification, and post-confirmation phone step stay English-only. The FR
-launch city is not decided yet, so FR copy names France only. The pilot app
-stays on Vercel; French in the app itself is a change in its own repository.
-`/` sends browsers whose top language is French to `/fr`
-(`src/middleware/preferred-locale.ts`); the header language switch adds
-`?lang=`, which is saved in the `together_locale` cookie and wins over the
-browser. There is no location (GeoIP) detection.
-
-The approved direction is:
-
-- Gather appetite before building the broader product
-- Begin with a responsive web experience rather than a native app
-- Optimise for fast, measurable learning and early growth
-- Host public surfaces through Hyperdrift
-- Lead with “Look up. They’re here.” and make shared physical presence clear
-- Treat the landing page as a subscription-based demand test, not as the app
-- Keep the outcome contract subordinate to mutual choice, compatibility,
-  comfort, accessibility, and safety
-- Keep the appetite homepage focused on registration; add only a subtle
-  “Read the proposal” link to the public business proposal
-- Maintain a separate gated, unlinked-from-home investor case that uses the
-  uploaded research critically, distinguishes evidence from assumptions, and
-  includes transparent market and operating-scenario visualisations
-- Keep the investor case excluded from indexing and the public sitemap
-
-The Passing Glance homepage and The Public Square proposal/investor direction
-are approved and recorded in `docs/LANDING_PAGE.md`. Material UI changes: show
-the founder a preview in the real page and wait for his yes.
-
-Read `MISSION.md`, `docs/VALIDATION_PLAN.md`, `docs/LANDING_PAGE.md`, and
-`docs/SOURCE_REVIEW.md` before changing product scope or user-facing copy.
-
-## Mission
-
-Help two adults already sharing a public place discover mutual interest and
-turn it into a comfortable face-to-face hello.
-
-The fuller wording and all open operating decisions live in `MISSION.md`.
+The pilot app is a separate codebase, `https://github.com/wblauvac/Together` (Next.js and Supabase on Vercel). This page links to it from the header (`src/lib/pilot-app.ts`); changes inside the app belong to that repository.
 
 ## Product boundary
 
-During appetite validation, do not add:
+During appetite validation the page has no native app, accounts, swipe or discovery feeds, public profiles, in-product messaging, automated matching, AI-labelled features, social-CRM features, or launch logic beyond the EN (London) and FR markets. A request that would change the mission, audience, connection type, privacy boundary, safety model or success metric gets one focused alignment question to the founder first.
 
-- Native applications
-- Accounts or authentication
-- Swipe, discovery, or social feeds
-- Public profiles
-- In-product messaging
-- Automated matching
-- AI-labelled product features
-- Social-CRM functionality
-- Multi-city launch logic beyond the approved EN (London) and FR markets
+New dependencies need the founder's approval. The registration-and-confirmation journey (`tests/registration-flow.test.mjs`) is the one approved automated test; other changes rely on type-check and build.
 
-If a request would change the mission, initial audience, connection type,
-privacy boundary, safety model, or success metric, stop and ask one focused
-alignment question.
+## Markets and copy
 
-## Implementation boundary
+Every registration and analytics event carries `market` (`en` | `fr`); each market has its own first-room counter (target 50, `src/components/launch-progress.tsx`) and admin section. The counter includes pending registrations so it matches the admin total. Current French strings still use *tu*; they change to impersonal copy through the founder's copy review, not in passing.
 
-Own-stack: Waku, typed server functions, semantic CSS. No new dependency
-without approval.
+## Private surfaces
 
-The public appetite slice contains the measured landing proposition, one email
-registration with an optional consented mobile number for invitation updates,
-a public optional three-question survey with email opt-in, required consent
-copy, metadata, analytics, sitemap, robots, and social preview.
-It suggests the qualification after confirmation only when it has not already
-been completed, as recorded in
-`docs/design/2026-07-27-survey-integrations/README.md`.
-
-Do not change its HTML, JSX, CSS, components, or production assets while a new
-visual approval gate is open.
-
-## Prototype validation
-
-Do not add or expand automated test suites during discovery unless the user
-explicitly makes a focused journey test part of the acceptance criterion. The
-registration-and-confirmation test is that approved exception. Otherwise use
-fast deploy-safety checks only: install, type-check, lint if configured, build,
-security scan, and migration dry-run where relevant.
-
-The founder reviews a preview first. Then push main and run `make deploy
-app=together` from a worktree of infra origin/main; the push workflow never
-gets a runner.
+`/admin` is read-only, renders straight from the registration database and sits behind HTTP Basic Auth at nginx. The investor case is gated the same way. Both stay out of public navigation, indexing and the sitemap. The auth lives in infra `group_vars/apps.yml` (`nginx_extra_config` for together), not in the app, so a new private route needs its own nginx location there.
 
 ## Data and safety
 
-- During appetite validation, collect only consented launch email registration,
-  an optional consented mobile number for invitation updates, plus the approved
-  optional structured survey answers: natural place type, broad London area,
-  and adult eligibility.
-- Store email-linked answers with the registration lifecycle and delete them
-  when the registration is removed. Anonymous survey answers use a random
-  browser ID only and expire after 30 days.
-- Never send contact details, free-text intents, dating preferences,
-  accessibility information, or safety reports to analytics.
-- Do not share participant contact details before explicit mutual permission.
-- Keep safety reports separated from growth analytics and normal operator
-  notes.
-- Do not promise confidentiality or matching until the actual storage,
-  operator-access, retention, deletion, and reporting processes support the
-  claim.
-- Do not arrange introductions until the trust-and-safety gate in
-  `docs/VALIDATION_PLAN.md` is complete.
+- Collect only the consented launch email, an optional consented mobile number for invitation updates and the approved optional survey answers: natural place type, broad London area and adult eligibility.
+- Email-linked answers follow the registration lifecycle and are deleted with it. Anonymous survey answers use a random browser ID only and expire after 30 days.
+- Contact details, free-text intents, dating preferences, accessibility information and safety reports stay out of analytics.
+- Participant contact details are shared only after explicit mutual permission. Safety reports stay apart from growth analytics and operator notes.
+- Confidentiality and matching are promised only once storage, operator access, retention, deletion and reporting support the claim. Introductions wait for the trust-and-safety gate in `docs/VALIDATION_PLAN.md`.
 
 ## Measurement
 
-The landing page optimises for `launch_interest_confirmed`. It is explicitly a
-demand test and does not imitate the later product flow. The product outcome,
-if built, remains a successful connection cycle:
+The page optimises for `launch_interest_confirmed`. The build gate is 500 qualified London visits, 100 confirmed registrations and 15% confirmed conversion across at least three independent sources. If the product is built, its outcome is a connection cycle: meeting request → mutual opt-in → meeting confirmed → meeting attended → would repeat. Likes, matches, profile views and messages never count. A meeting guarantee is published only once its eligibility, timing, territory, remedy, pricing and operating capacity are approved and evidenced.
 
-`meeting request → mutual opt-in → meeting confirmed → meeting attended → would repeat`
+## Release
 
-Do not publish an absolute meeting guarantee until its eligibility, timing,
-territory, remedy, pricing, and operating capacity are approved and evidenced.
-
-The build gate is 500 qualified London visits, 100 confirmed registrations, and
-15% confirmed conversion across at least three independent sources. Together
-does not count likes, matches, profile views, or messages as the eventual
-product outcome.
-
-## Domain references
-
-- `docs/SOURCE_REVIEW.md` records the three supplied research documents and
-  their limitations.
-- `https://skills.sh/wondelai/skills/lean-startup` informed the falsifiable
-  validation ladder; it is not installed.
+Production release follows the infra recipe in the HD workspace `meta/OPERATIONS.md` (Deployment): a worktree of infra origin/main, `target=hyperdrift_new`.

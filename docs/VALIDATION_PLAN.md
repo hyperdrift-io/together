@@ -125,7 +125,7 @@ storage and deletion policy is approved.
 
 - Static responsive own-stack landing page
 - Full metadata, social preview, robots, sitemap, and canonical URL
-- GA4 before public traffic; add PostHog only when replay evidence is needed
+- PostHog analytics (GA is retired across Hyperdrift)
 - One email registration field
 - Durable consented subscription storage
 - Confirmation email and `launch_interest_confirmed`
